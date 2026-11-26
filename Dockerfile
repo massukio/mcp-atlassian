@@ -56,6 +56,20 @@ ENV PATH="/app/.venv/bin:$PATH"
 # Disable Python output buffering for proper stdio communication
 ENV PYTHONUNBUFFERED=1
 
+# QNAP drop-in defaults (the previous deployment's `docker run` options are
+# kept unchanged; override any of these with -e):
+# - Request-supplied X-Atlassian-*-Url headers may only point at QNAP hosts.
+#   Upstream otherwise refuses private addresses (qnap-jira resolves to 10.x)
+#   and accepts any public host.
+# - TOOLSETS=all keeps every toolset (incl. xray/bitbucket) registered.
+# Set MCP_ALLOW_UNAUTHENTICATED_DISCOVERY=true to answer initialize/tools/list
+# without credentials as the previous deployment did (off by default: each
+# anonymous initialize holds a session slot until it times out).
+ENV MCP_ALLOWED_URL_DOMAINS=qnap.com.tw \
+    TOOLSETS=all
+
+EXPOSE 8000
+
 # For minimal OAuth setup without environment variables, use:
 # docker run -e ATLASSIAN_OAUTH_ENABLE=true -p 8000:8000 your-image
 # Then provide authentication via headers:
