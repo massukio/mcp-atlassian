@@ -41,6 +41,10 @@ JIRA_TOOLS_WITHOUT_SCOPED_ARGS = {
     "get_link_types",
     "get_all_projects",
     "search_projects",
+    # QNAP fork-compat: only the caller's own attachment cache, filled by the
+    # scope-checked download_attachments.
+    "save_attachment_to_disk",
+    "list_cached_attachments",
 }
 CONFLUENCE_TOOLS_WITHOUT_SCOPED_ARGS = {"search", "search_user"}
 

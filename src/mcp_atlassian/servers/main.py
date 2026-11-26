@@ -63,6 +63,7 @@ from .confluence import confluence_mcp
 from .context import MainAppContext
 from .error_handling import ErrorPreservingFastMCP
 from .jira import jira_mcp
+from .jira_attachments_compat import download_endpoint
 from .bitbucket import bitbucket_mcp
 from .xray import xray_mcp
 from .oauth_proxy import HardenedOAuthProxy, parse_env_list
@@ -1261,6 +1262,12 @@ main_mcp.mount(jira_mcp, namespace="jira")
 main_mcp.mount(confluence_mcp, namespace="confluence")
 main_mcp.mount(xray_mcp, namespace="xray")
 main_mcp.mount(bitbucket_mcp, namespace="bitbucket")
+
+
+# Short-lived attachment download links (jira_construct_download_endpoint).
+main_mcp.custom_route("/download/{token}", methods=["GET"], include_in_schema=False)(
+    download_endpoint
+)
 
 
 @main_mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)

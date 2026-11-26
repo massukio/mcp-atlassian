@@ -169,6 +169,15 @@ JIRA_SCOPE_POLICY = ScopePolicy(
             "expand_fields",
             "worklog",
             "worklog_started",
+            # QNAP fork-compat attachment tools: payload/output options for an
+            # issue checked through issue_key, or the caller's own cache entry.
+            "filename",
+            "content",
+            "ttl_minutes",
+            "return_content",
+            "target_dir",
+            "cache_key",
+            "target_path",
             "return_fields",
             "body",
             "visibility",

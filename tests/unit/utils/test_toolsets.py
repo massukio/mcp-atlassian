@@ -39,7 +39,7 @@ class TestGetEnabledToolsets:
         result = get_enabled_toolsets()
         assert result is not None
         assert result == set(ALL_TOOLSETS.keys())
-        assert len(result) == 25
+        assert len(result) == 27  # 25 upstream + xray, bitbucket (QNAP)
 
     def test_all_keyword_case_insensitive(self, monkeypatch):
         """Test 'ALL' keyword is case-insensitive."""
@@ -47,7 +47,7 @@ class TestGetEnabledToolsets:
         result = get_enabled_toolsets()
         assert result is not None
         assert result == set(ALL_TOOLSETS.keys())
-        assert len(result) == 25
+        assert len(result) == 27  # 25 upstream + xray, bitbucket (QNAP)
 
     def test_default_keyword(self, monkeypatch):
         """Test 'default' keyword returns 6 default toolset names."""
@@ -99,7 +99,7 @@ class TestGetEnabledToolsets:
 
     def test_all_toolsets_count(self):
         """Verify ALL_TOOLSETS has exactly 25 entries."""
-        assert len(ALL_TOOLSETS) == 25
+        assert len(ALL_TOOLSETS) == 27  # 25 upstream + xray, bitbucket (QNAP)
 
     def test_all_toolsets_contains_jira_and_confluence(self):
         """Verify ALL_TOOLSETS has both Jira and Confluence toolsets."""
@@ -191,6 +191,7 @@ class TestToolsetTagCompleteness:
         """Get all registered Jira tools as a name-indexed dict."""
         import asyncio
 
+        import mcp_atlassian.servers.jira_attachments_compat  # noqa: F401 (QNAP tools)
         from mcp_atlassian.servers.jira import jira_mcp
 
         async def _load() -> dict:
@@ -262,7 +263,8 @@ class TestToolsetTagCompleteness:
 
     def test_jira_tool_count(self, jira_tools):
         """Verify expected number of Jira tools."""
-        assert len(jira_tools) == 63, f"Expected 63 Jira tools, got {len(jira_tools)}"
+        # 63 upstream + 4 QNAP fork-compat attachment tools
+        assert len(jira_tools) == 67, f"Expected 67 Jira tools, got {len(jira_tools)}"
 
     def test_confluence_tool_count(self, confluence_tools):
         """Verify expected number of Confluence tools."""
