@@ -1,0 +1,2664 @@
+{
+ "_comment": "Frozen tools/list inputSchema contract of the production jira-mcp (massukio/SharkyND fork, captured 2026-11-26 from http://10.19.201.188:8000/mcp). The QNAP drop-in build serves these schemas unchanged for these tool names. Do not edit by hand.",
+ "server_version": "2.14.7",
+ "tools": {
+  "bitbucket_add_pull_request_blocker_comment": {
+   "properties": {
+    "comment": {
+     "description": "Comment text",
+     "type": "string"
+    },
+    "pull_request_id": {
+     "description": "Pull request ID",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "severity": {
+     "default": "NORMAL",
+     "description": "Severity of the blocker.",
+     "enum": [
+      "NORMAL",
+      "BLOCKER"
+     ],
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id",
+    "comment"
+   ],
+   "type": "object"
+  },
+  "bitbucket_add_pull_request_comment": {
+   "properties": {
+    "comment": {
+     "description": "Comment text",
+     "type": "string"
+    },
+    "pull_request_id": {
+     "description": "Pull request ID",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id",
+    "comment"
+   ],
+   "type": "object"
+  },
+  "bitbucket_add_pull_request_inline_comment": {
+   "properties": {
+    "comment": {
+     "description": "Comment text",
+     "type": "string"
+    },
+    "file_path": {
+     "description": "Path to the file being commented on (e.g. 'src/main.py')",
+     "type": "string"
+    },
+    "line": {
+     "description": "Line number in the file to attach the comment to",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "line_type": {
+     "default": "ADDED",
+     "description": "Type of the line being commented on. Only used for Bitbucket Server/DC. 'ADDED' for new lines, 'REMOVED' for deleted lines, 'CONTEXT' for unchanged lines.",
+     "enum": [
+      "ADDED",
+      "REMOVED",
+      "CONTEXT"
+     ],
+     "type": "string"
+    },
+    "pull_request_id": {
+     "description": "Pull request ID",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id",
+    "comment",
+    "file_path",
+    "line"
+   ],
+   "type": "object"
+  },
+  "bitbucket_analyze_pr_review_status": {
+   "properties": {
+    "pull_request_id": {
+     "description": "Pull request ID to analyze",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id"
+   ],
+   "type": "object"
+  },
+  "bitbucket_create_branch": {
+   "properties": {
+    "branch_name": {
+     "description": "New branch name",
+     "type": "string"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "source_branch": {
+     "default": "main",
+     "description": "Source branch to create from",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "branch_name"
+   ],
+   "type": "object"
+  },
+  "bitbucket_create_pull_request": {
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Pull request description"
+    },
+    "destination_branch": {
+     "default": "main",
+     "description": "Destination branch name",
+     "type": "string"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "source_branch": {
+     "description": "Source branch name",
+     "type": "string"
+    },
+    "title": {
+     "description": "Pull request title",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "title",
+    "source_branch"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_commit_changes": {
+   "properties": {
+    "commit_id": {
+     "description": "ID of the commit whose changes are being fetched.",
+     "type": "string"
+    },
+    "hash_newest": {
+     "default": null,
+     "description": "Fetch changes for a particular commit hash.",
+     "type": "string"
+    },
+    "merges": {
+     "default": "include",
+     "description": "Filter merges ('include', 'exclude', 'only') (default: include)",
+     "enum": [
+      "include",
+      "exclude",
+      "only"
+     ],
+     "type": "string"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "commit_id"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_commits": {
+   "properties": {
+    "limit": {
+     "default": 25,
+     "description": "Maximum number of commits to return",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "since": {
+     "default": null,
+     "description": "The commit ID or ref (inclusively) to retrieve commits after",
+     "type": "string"
+    },
+    "until": {
+     "default": null,
+     "description": "The commit ID or ref (inclusively) to retrieve commits before",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_default_branch": {
+   "properties": {
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_file_content": {
+   "properties": {
+    "branch": {
+     "default": "main",
+     "description": "Branch name to read from",
+     "type": "string"
+    },
+    "file_path": {
+     "description": "Path to the file in the repository",
+     "type": "string"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "sample": {
+     "default": -1,
+     "description": "Read top N lines of a file. -1 for full file content.",
+     "type": "integer"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "file_path"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_pull_request": {
+   "properties": {
+    "pull_request_id": {
+     "description": "Pull request ID",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_pull_request_diff": {
+   "properties": {
+    "pull_request_id": {
+     "description": "Pull request ID",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id"
+   ],
+   "type": "object"
+  },
+  "bitbucket_get_repository_info": {
+   "properties": {
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_list_branches": {
+   "properties": {
+    "base": {
+     "default": null,
+     "description": "The base branch",
+     "type": "string"
+    },
+    "branch_filter": {
+     "default": null,
+     "description": "Branch pattern to filter on.",
+     "type": "string"
+    },
+    "limit": {
+     "default": null,
+     "description": "Maximum number of branches to return",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "start": {
+     "default": 0,
+     "description": "Starting index.",
+     "type": "integer"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_list_directory": {
+   "properties": {
+    "branch": {
+     "default": "main",
+     "description": "Branch name to list from",
+     "type": "string"
+    },
+    "path": {
+     "default": "",
+     "description": "Directory path in the repository",
+     "type": "string"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_list_pull_requests": {
+   "properties": {
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "state": {
+     "default": "OPEN",
+     "description": "Pull request state: OPEN, MERGED, DECLINED",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository"
+   ],
+   "type": "object"
+  },
+  "bitbucket_list_repositories": {
+   "properties": {
+    "workspace": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Workspace name (Cloud) or project key (Server/DC). If not provided, lists all accessible repositories."
+    }
+   },
+   "type": "object"
+  },
+  "bitbucket_list_workspaces_or_projects": {
+   "properties": {},
+   "type": "object"
+  },
+  "bitbucket_pull_request_activities": {
+   "properties": {
+    "pull_request_id": {
+     "description": "Pull request ID to get comments for.",
+     "type": "integer"
+    },
+    "repository": {
+     "description": "Repository name",
+     "type": "string"
+    },
+    "workspace": {
+     "description": "Workspace name (Cloud) or project key (Server/DC)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "workspace",
+    "repository",
+    "pull_request_id"
+   ],
+   "type": "object"
+  },
+  "confluence_add_comment": {
+   "properties": {
+    "content": {
+     "description": "The comment content in Markdown format",
+     "type": "string"
+    },
+    "page_id": {
+     "description": "The ID of the page to add a comment to",
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id",
+    "content"
+   ],
+   "type": "object"
+  },
+  "confluence_add_label": {
+   "properties": {
+    "name": {
+     "description": "The name of the label",
+     "type": "string"
+    },
+    "page_id": {
+     "description": "The ID of the page to update",
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id",
+    "name"
+   ],
+   "type": "object"
+  },
+  "confluence_create_page": {
+   "properties": {
+    "content": {
+     "description": "The content of the page. Format depends on content_format parameter. Can be Markdown (default), wiki markup, or storage format",
+     "type": "string"
+    },
+    "content_format": {
+     "default": "markdown",
+     "description": "(Optional) The format of the content parameter. Options: 'markdown' (default), 'wiki', or 'storage'. Wiki format uses Confluence wiki markup syntax",
+     "type": "string"
+    },
+    "enable_heading_anchors": {
+     "default": false,
+     "description": "(Optional) Whether to enable automatic heading anchor generation. Only applies when content_format is 'markdown'",
+     "type": "boolean"
+    },
+    "parent_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) parent page ID. If provided, this page will be created as a child of the specified page"
+    },
+    "space_key": {
+     "description": "The key of the space to create the page in (usually a short uppercase code like 'DEV', 'TEAM', or 'DOC')",
+     "type": "string"
+    },
+    "title": {
+     "description": "The title of the page",
+     "type": "string"
+    }
+   },
+   "required": [
+    "space_key",
+    "title",
+    "content"
+   ],
+   "type": "object"
+  },
+  "confluence_delete_page": {
+   "properties": {
+    "page_id": {
+     "description": "The ID of the page to delete",
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id"
+   ],
+   "type": "object"
+  },
+  "confluence_get_comments": {
+   "properties": {
+    "page_id": {
+     "description": "Confluence page ID (numeric ID, can be parsed from URL, e.g. from 'https://example.atlassian.net/wiki/spaces/TEAM/pages/123456789/Page+Title' -> '123456789')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id"
+   ],
+   "type": "object"
+  },
+  "confluence_get_labels": {
+   "properties": {
+    "page_id": {
+     "description": "Confluence page ID (numeric ID, can be parsed from URL, e.g. from 'https://example.atlassian.net/wiki/spaces/TEAM/pages/123456789/Page+Title' -> '123456789')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "page_id"
+   ],
+   "type": "object"
+  },
+  "confluence_get_page": {
+   "properties": {
+    "convert_to_markdown": {
+     "default": true,
+     "description": "Whether to convert page to markdown (true) or keep it in raw HTML format (false). Raw HTML can reveal macros (like dates) not visible in markdown, but CAUTION: using HTML significantly increases token usage in AI responses.",
+     "type": "boolean"
+    },
+    "include_metadata": {
+     "default": true,
+     "description": "Whether to include page metadata such as creation date, last update, version, and labels.",
+     "type": "boolean"
+    },
+    "page_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Confluence page ID (numeric ID, can be found in the page URL). For example, in the URL 'https://example.atlassian.net/wiki/spaces/TEAM/pages/123456789/Page+Title', the page ID is '123456789'. Provide this OR both 'title' and 'space_key'. If page_id is provided, title and space_key will be ignored."
+    },
+    "sample": {
+     "default": -1,
+     "description": "Return only the first N lines of the page for inspection. Set to -1 for full page content.",
+     "type": "integer"
+    },
+    "space_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The key of the Confluence space where the page resides (e.g., 'DEV', 'TEAM'). Required if using 'title'."
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The exact title of the Confluence page. Use this with 'space_key' if 'page_id' is not known."
+    }
+   },
+   "type": "object"
+  },
+  "confluence_get_page_children": {
+   "properties": {
+    "convert_to_markdown": {
+     "default": true,
+     "description": "Whether to convert page content to markdown (true) or keep it in raw HTML format (false). Only relevant if include_content is true.",
+     "type": "boolean"
+    },
+    "expand": {
+     "default": "version",
+     "description": "Fields to expand in the response (e.g., 'version', 'body.storage')",
+     "type": "string"
+    },
+    "include_content": {
+     "default": false,
+     "description": "Whether to include the page content in the response",
+     "type": "boolean"
+    },
+    "limit": {
+     "default": 25,
+     "description": "Maximum number of child pages to return (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "parent_id": {
+     "description": "The ID of the parent page whose children you want to retrieve",
+     "type": "string"
+    },
+    "start": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "parent_id"
+   ],
+   "type": "object"
+  },
+  "confluence_search": {
+   "properties": {
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "query": {
+     "description": "Search query - can be either a simple text (e.g. 'project documentation') or a CQL query string. Simple queries use 'siteSearch' by default, to mimic the WebUI search, with an automatic fallback to 'text' search if not supported. Examples of CQL:\n- Basic search: 'type=page AND space=DEV'\n- Personal space search: 'space=\"~username\"' (note: personal space keys starting with ~ must be quoted)\n- Search by title: 'title~\"Meeting Notes\"'\n- Use siteSearch: 'siteSearch ~ \"important concept\"'\n- Use text search: 'text ~ \"important concept\"'\n- Recent content: 'created >= \"2023-01-01\"'\n- Content with specific label: 'label=documentation'\n- Recently modified content: 'lastModified > startOfMonth(\"-1M\")'\n- Content modified this year: 'creator = currentUser() AND lastModified > startOfYear()'\n- Content you contributed to recently: 'contributor = currentUser() AND lastModified > startOfWeek()'\n- Content watched by user: 'watcher = \"user@domain.com\" AND type = page'\n- Exact phrase in content: 'text ~ \"\\\"Urgent Review Required\\\"\" AND label = \"pending-approval\"'\n- Title wildcards: 'title ~ \"Minutes*\" AND (space = \"HR\" OR space = \"Marketing\")'\nNote: Special identifiers need proper quoting in CQL: personal space keys (e.g., \"~username\"), reserved words, numeric IDs, and identifiers with special characters.",
+     "type": "string"
+    },
+    "spaces_filter": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comma-separated list of space keys to filter results by. Overrides the environment variable CONFLUENCE_SPACES_FILTER if provided. Use empty string to disable filtering."
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "confluence_search_user": {
+   "properties": {
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "query": {
+     "description": "Search query - a CQL query string for user search. Examples of CQL:\n- Basic user lookup by full name: 'user.fullname ~ \"First Last\"'\nNote: Special identifiers need proper quoting in CQL: personal space keys (e.g., \"~username\"), reserved words, numeric IDs, and identifiers with special characters.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "query"
+   ],
+   "type": "object"
+  },
+  "confluence_update_page": {
+   "properties": {
+    "content": {
+     "description": "The new content of the page. Format depends on content_format parameter",
+     "type": "string"
+    },
+    "content_format": {
+     "default": "markdown",
+     "description": "(Optional) The format of the content parameter. Options: 'markdown' (default), 'wiki', or 'storage'. Wiki format uses Confluence wiki markup syntax",
+     "type": "string"
+    },
+    "enable_heading_anchors": {
+     "default": false,
+     "description": "(Optional) Whether to enable automatic heading anchor generation. Only applies when content_format is 'markdown'",
+     "type": "boolean"
+    },
+    "is_minor_edit": {
+     "default": false,
+     "description": "Whether this is a minor edit",
+     "type": "boolean"
+    },
+    "page_id": {
+     "description": "The ID of the page to update",
+     "type": "string"
+    },
+    "parent_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional the new parent page ID"
+    },
+    "title": {
+     "description": "The new title of the page",
+     "type": "string"
+    },
+    "version_comment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Optional comment for this version"
+    }
+   },
+   "required": [
+    "page_id",
+    "title",
+    "content"
+   ],
+   "type": "object"
+  },
+  "jira_add_comment": {
+   "properties": {
+    "comment": {
+     "description": "Comment text in Markdown format",
+     "type": "string"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "comment"
+   ],
+   "type": "object"
+  },
+  "jira_add_worklog": {
+   "properties": {
+    "comment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comment for the worklog in Markdown format"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "original_estimate": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New value for the original estimate"
+    },
+    "remaining_estimate": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New value for the remaining estimate"
+    },
+    "started": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Start time in ISO format. If not provided, the current time will be used. Example: '2023-08-01T12:00:00.000+0000'"
+    },
+    "time_spent": {
+     "description": "Time spent in Jira format. Examples: '1h 30m' (1 hour and 30 minutes), '1d' (1 day), '30m' (30 minutes), '4h' (4 hours)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "time_spent"
+   ],
+   "type": "object"
+  },
+  "jira_batch_create_issues": {
+   "properties": {
+    "issues": {
+     "description": "JSON array of issue objects. Each object should contain:\n- project_key (required): The project key (e.g., 'PROJ')\n- summary (required): Issue summary/title\n- issue_type (required): Type of issue (e.g., 'Task', 'Bug')\n- description (optional): Issue description\n- assignee (optional): Assignee username or email\n- components (optional): Array of component names\nExample: [\n  {\"project_key\": \"PROJ\", \"summary\": \"Issue 1\", \"issue_type\": \"Task\"},\n  {\"project_key\": \"PROJ\", \"summary\": \"Issue 2\", \"issue_type\": \"Bug\", \"components\": [\"Frontend\"]}\n]",
+     "type": "string"
+    },
+    "validate_only": {
+     "default": false,
+     "description": "If true, only validates the issues without creating them",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "issues"
+   ],
+   "type": "object"
+  },
+  "jira_batch_create_versions": {
+   "properties": {
+    "project_key": {
+     "description": "Jira project key (e.g., 'PROJ')",
+     "type": "string"
+    },
+    "versions": {
+     "description": "JSON array of version objects. Each object should contain:\n- name (required): Name of the version\n- startDate (optional): Start date (YYYY-MM-DD)\n- releaseDate (optional): Release date (YYYY-MM-DD)\n- description (optional): Description of the version\nExample: [\n  {\"name\": \"v1.0\", \"startDate\": \"2025-01-01\", \"releaseDate\": \"2025-02-01\", \"description\": \"First release\"},\n  {\"name\": \"v2.0\"}\n]",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_key",
+    "versions"
+   ],
+   "type": "object"
+  },
+  "jira_batch_get_changelogs": {
+   "properties": {
+    "fields": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Filter the changelogs by fields, e.g. ['status', 'assignee']. Default to None for all fields."
+    },
+    "issue_ids_or_keys": {
+     "description": "List of Jira issue IDs or keys, e.g. ['PROJ-123', 'PROJ-124']",
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "limit": {
+     "default": -1,
+     "description": "Maximum number of changelogs to return in result for each issue. Default to -1 for all changelogs. Notice that it only limits the results in the response, the function will still fetch all the data.",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "issue_ids_or_keys"
+   ],
+   "type": "object"
+  },
+  "jira_construct_download_endpoint": {
+   "properties": {
+    "filename": {
+     "description": "Attachment filename exactly as returned by jira_download_attachments or list_cached_attachments.",
+     "type": "string"
+    },
+    "issue_key": {
+     "description": "Jira issue key for the cached attachment (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "ttl_minutes": {
+     "default": 5,
+     "description": "Lifetime for the generated download URL in minutes.",
+     "maximum": 10,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "issue_key",
+    "filename"
+   ],
+   "type": "object"
+  },
+  "jira_create_issue": {
+   "properties": {
+    "additional_fields": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Dictionary of additional fields to set. Examples:\n- Set priority: {'priority': {'name': 'High'}}\n- Add labels: {'labels': ['frontend', 'urgent']}\n- Link to parent (for any issue type): {'parent': 'PROJ-123'}\n- Set Fix Version/s: {'fixVersions': [{'id': '10020'}]}\n- Custom fields: {'customfield_10010': 'value'}"
+    },
+    "assignee": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Assignee's user identifier (string): Email, display name, or account ID (e.g., 'user@example.com', 'John Doe', 'accountid:...')"
+    },
+    "components": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comma-separated list of component names to assign (e.g., 'Frontend,API')"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Issue description"
+    },
+    "issue_type": {
+     "description": "Issue type (e.g. 'Task', 'Bug', 'Story', 'Epic', 'Subtask'). The available types depend on your project configuration. For subtasks, use 'Subtask' (not 'Sub-task') and include parent in additional_fields.",
+     "type": "string"
+    },
+    "project_key": {
+     "description": "The JIRA project key (e.g. 'PROJ', 'DEV', 'SUPPORT'). This is the prefix of issue keys in your project. Never assume what it might be, always ask the user.",
+     "type": "string"
+    },
+    "summary": {
+     "description": "Summary/title of the issue",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_key",
+    "summary",
+    "issue_type"
+   ],
+   "type": "object"
+  },
+  "jira_create_issue_link": {
+   "properties": {
+    "comment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comment to add to the link"
+    },
+    "comment_visibility": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Visibility settings for the comment (e.g., {'type': 'group', 'value': 'jira-users'})"
+    },
+    "inward_issue_key": {
+     "description": "The key of the inward issue (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "link_type": {
+     "description": "The type of link to create (e.g., 'Duplicate', 'Blocks', 'Relates to')",
+     "type": "string"
+    },
+    "outward_issue_key": {
+     "description": "The key of the outward issue (e.g., 'PROJ-456')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "link_type",
+    "inward_issue_key",
+    "outward_issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_create_remote_issue_link": {
+   "properties": {
+    "icon_url": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) URL to a 16x16 icon for the link"
+    },
+    "issue_key": {
+     "description": "The key of the issue to add the link to (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "relationship": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Relationship description (e.g., 'causes', 'relates to', 'documentation')"
+    },
+    "summary": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Description of the link"
+    },
+    "title": {
+     "description": "The title/name of the link (e.g., 'Documentation Page', 'Confluence Page')",
+     "type": "string"
+    },
+    "url": {
+     "description": "The URL to link to (e.g., 'https://example.com/page' or Confluence page URL)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "url",
+    "title"
+   ],
+   "type": "object"
+  },
+  "jira_create_sprint": {
+   "properties": {
+    "board_id": {
+     "description": "The id of board (e.g., '1000')",
+     "type": "string"
+    },
+    "end_date": {
+     "description": "End time for sprint (ISO 8601 format)",
+     "type": "string"
+    },
+    "goal": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Goal of the sprint"
+    },
+    "sprint_name": {
+     "description": "Name of the sprint (e.g., 'Sprint 1')",
+     "type": "string"
+    },
+    "start_date": {
+     "description": "Start time for sprint (ISO 8601 format)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "board_id",
+    "sprint_name",
+    "start_date",
+    "end_date"
+   ],
+   "type": "object"
+  },
+  "jira_create_version": {
+   "properties": {
+    "description": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Description of the version"
+    },
+    "name": {
+     "description": "Name of the version",
+     "type": "string"
+    },
+    "project_key": {
+     "description": "Jira project key (e.g., 'PROJ')",
+     "type": "string"
+    },
+    "release_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Release date (YYYY-MM-DD)"
+    },
+    "start_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Start date (YYYY-MM-DD)"
+    }
+   },
+   "required": [
+    "project_key",
+    "name"
+   ],
+   "type": "object"
+  },
+  "jira_delete_issue": {
+   "properties": {
+    "issue_key": {
+     "description": "Jira issue key (e.g. PROJ-123)",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_download_attachments": {
+   "properties": {
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "return_content": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Cache attachments as MCP resources. Defaults to true when target_dir is omitted and false when target_dir is provided."
+    },
+    "target_dir": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Directory where attachments should be saved on the server. Preserves the legacy jira_download_attachments behavior."
+    }
+   },
+   "required": [
+    "issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_get_agile_boards": {
+   "properties": {
+    "board_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) The name of board, support fuzzy search"
+    },
+    "board_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) The type of jira board (e.g., 'scrum', 'kanban')"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "project_key": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Jira project key (e.g., 'PROJ-123')"
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "jira_get_all_projects": {
+   "properties": {
+    "include_archived": {
+     "default": false,
+     "description": "Whether to include archived projects in the results",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "jira_get_board_issues": {
+   "properties": {
+    "board_id": {
+     "description": "The id of the board (e.g., '1001')",
+     "type": "string"
+    },
+    "expand": {
+     "default": "version",
+     "description": "Optional fields to expand in the response (e.g., 'changelog').",
+     "type": "string"
+    },
+    "fields": {
+     "default": "priority,labels,updated,created,summary,reporter,description,issuetype,assignee,status",
+     "description": "Comma-separated fields to return in the results. Use '*all' for all fields, or specify individual fields like 'summary,status,assignee,priority'",
+     "type": "string"
+    },
+    "jql": {
+     "description": "JQL query string (Jira Query Language). Examples:\n- Find Epics: \"issuetype = Epic AND project = PROJ\"\n- Find issues in Epic: \"parent = PROJ-123\"\n- Find by status: \"status = 'In Progress' AND project = PROJ\"\n- Find by assignee: \"assignee = currentUser()\"\n- Find recently updated: \"updated >= -7d AND project = PROJ\"\n- Find by label: \"labels = frontend AND project = PROJ\"\n- Find by priority: \"priority = High AND project = PROJ\"",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "board_id",
+    "jql"
+   ],
+   "type": "object"
+  },
+  "jira_get_issue": {
+   "properties": {
+    "comment_limit": {
+     "default": 10,
+     "description": "Maximum number of comments to include (0 or null for no comments)",
+     "maximum": 100,
+     "minimum": 0,
+     "type": "integer"
+    },
+    "expand": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Fields to expand. Examples: 'renderedFields' (for rendered content), 'transitions' (for available status transitions), 'changelog' (for history)"
+    },
+    "fields": {
+     "default": "priority,labels,updated,created,summary,reporter,description,issuetype,assignee,status",
+     "description": "(Optional) Comma-separated list of fields to return (e.g., 'summary,status,customfield_10010'). You may also provide a single field as a string (e.g., 'duedate'). Use '*all' for all fields (including custom fields), or omit for essential fields only.",
+     "type": "string"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "properties": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) A comma-separated list of issue properties to return"
+    },
+    "update_history": {
+     "default": true,
+     "description": "Whether to update the issue view history for the requesting user",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_get_link_types": {
+   "properties": {},
+   "type": "object"
+  },
+  "jira_get_project_issues": {
+   "properties": {
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "project_key": {
+     "description": "The project key",
+     "type": "string"
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "project_key"
+   ],
+   "type": "object"
+  },
+  "jira_get_project_versions": {
+   "properties": {
+    "project_key": {
+     "description": "Jira project key (e.g., 'PROJ')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "project_key"
+   ],
+   "type": "object"
+  },
+  "jira_get_sprint_issues": {
+   "properties": {
+    "fields": {
+     "default": "priority,labels,updated,created,summary,reporter,description,issuetype,assignee,status",
+     "description": "Comma-separated fields to return in the results. Use '*all' for all fields, or specify individual fields like 'summary,status,assignee,priority'",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "sprint_id": {
+     "description": "The id of sprint (e.g., '10001')",
+     "type": "string"
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "sprint_id"
+   ],
+   "type": "object"
+  },
+  "jira_get_sprints_from_board": {
+   "properties": {
+    "board_id": {
+     "description": "The id of board (e.g., '1000')",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "maximum": 50,
+     "minimum": 1,
+     "type": "integer"
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    },
+    "state": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Sprint state (e.g., 'active', 'future', 'closed')"
+    }
+   },
+   "required": [
+    "board_id"
+   ],
+   "type": "object"
+  },
+  "jira_get_transitions": {
+   "properties": {
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_get_user_profile": {
+   "properties": {
+    "user_identifier": {
+     "description": "Identifier for the user (e.g., email address 'user@example.com', username 'johndoe', account ID 'accountid:...', or key for Server/DC).",
+     "type": "string"
+    }
+   },
+   "required": [
+    "user_identifier"
+   ],
+   "type": "object"
+  },
+  "jira_get_worklog": {
+   "properties": {
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key"
+   ],
+   "type": "object"
+  },
+  "jira_link_to_epic": {
+   "properties": {
+    "epic_key": {
+     "description": "The key of the epic to link to (e.g., 'PROJ-456')",
+     "type": "string"
+    },
+    "issue_key": {
+     "description": "The key of the issue to link (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "epic_key"
+   ],
+   "type": "object"
+  },
+  "jira_list_cached_attachments": {
+   "properties": {},
+   "type": "object"
+  },
+  "jira_remove_issue_link": {
+   "properties": {
+    "link_id": {
+     "description": "The ID of the link to remove",
+     "type": "string"
+    }
+   },
+   "required": [
+    "link_id"
+   ],
+   "type": "object"
+  },
+  "jira_save_attachment_to_disk": {
+   "properties": {
+    "cache_key": {
+     "description": "The cache key from download_attachments response",
+     "type": "string"
+    },
+    "target_path": {
+     "description": "Full path on MCP SERVER filesystem (e.g., '/tmp/file.pdf' or 'C:/server/downloads/file.pdf')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "cache_key",
+    "target_path"
+   ],
+   "type": "object"
+  },
+  "jira_search": {
+   "properties": {
+    "expand": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) fields to expand. Examples: 'renderedFields', 'transitions', 'changelog'"
+    },
+    "fields": {
+     "default": "priority,labels,updated,created,summary,reporter,description,issuetype,assignee,status",
+     "description": "(Optional) Comma-separated fields to return in the results. Use '*all' for all fields, or specify individual fields like 'summary,status,assignee,priority'",
+     "type": "string"
+    },
+    "jql": {
+     "description": "JQL query string (Jira Query Language). Examples:\n- Find Epics: \"issuetype = Epic AND project = PROJ\"\n- Find issues in Epic: \"parent = PROJ-123\"\n- Find by status: \"status = 'In Progress' AND project = PROJ\"\n- Find by assignee: \"assignee = currentUser()\"\n- Find recently updated: \"updated >= -7d AND project = PROJ\"\n- Find by label: \"labels = frontend AND project = PROJ\"\n- Find by priority: \"priority = High AND project = PROJ\"",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results (1-50)",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "projects_filter": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comma-separated list of project keys to filter results by. Overrides the environment variable JIRA_PROJECTS_FILTER if provided."
+    },
+    "start_at": {
+     "default": 0,
+     "description": "Starting index for pagination (0-based)",
+     "minimum": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "jql"
+   ],
+   "type": "object"
+  },
+  "jira_search_fields": {
+   "properties": {
+    "keyword": {
+     "default": "",
+     "description": "Keyword for fuzzy search. If left empty, lists the first 'limit' available fields in their default order.",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results",
+     "minimum": 1,
+     "type": "integer"
+    },
+    "refresh": {
+     "default": false,
+     "description": "Whether to force refresh the field list",
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "jira_transition_issue": {
+   "properties": {
+    "comment": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Comment to add during the transition. This will be visible in the issue history."
+    },
+    "fields": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Dictionary of fields to update during the transition. Some transitions require specific fields to be set (e.g., resolution). Example: {'resolution': {'name': 'Fixed'}}"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    },
+    "transition_id": {
+     "description": "ID of the transition to perform. Use the jira_get_transitions tool first to get the available transition IDs for the issue. Example values: '11', '21', '31'",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "transition_id"
+   ],
+   "type": "object"
+  },
+  "jira_update_issue": {
+   "properties": {
+    "additional_fields": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) Dictionary of additional fields to update. Use this for custom fields or more complex updates."
+    },
+    "attachments": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) JSON string array or comma-separated list of file paths to attach to the issue. Example: '/path/to/file1.txt,/path/to/file2.txt' or ['/path/to/file1.txt','/path/to/file2.txt']"
+    },
+    "fields": {
+     "additionalProperties": true,
+     "description": "Dictionary of fields to update. For 'assignee', provide a string identifier (email, name, or accountId). Example: `{'assignee': 'user@example.com', 'summary': 'New Summary'}`",
+     "type": "object"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "fields"
+   ],
+   "type": "object"
+  },
+  "jira_update_sprint": {
+   "properties": {
+    "end_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New end date for the sprint"
+    },
+    "goal": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New goal for the sprint"
+    },
+    "sprint_id": {
+     "description": "The id of sprint (e.g., '10001')",
+     "type": "string"
+    },
+    "sprint_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New name for the sprint"
+    },
+    "start_date": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New start date for the sprint"
+    },
+    "state": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "(Optional) New state for the sprint (future|active|closed)"
+    }
+   },
+   "required": [
+    "sprint_id"
+   ],
+   "type": "object"
+  },
+  "jira_upload_attachment": {
+   "properties": {
+    "content": {
+     "description": "Base64-encoded file content. Use this tool when the MCP server runs remotely and cannot access client-side file paths.",
+     "type": "string"
+    },
+    "filename": {
+     "description": "Desired filename for the attachment (e.g., 'report.pdf')",
+     "type": "string"
+    },
+    "issue_key": {
+     "description": "Jira issue key (e.g., 'PROJ-123')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "issue_key",
+    "filename",
+    "content"
+   ],
+   "type": "object"
+  },
+  "xray_create_test_step": {
+   "properties": {
+    "data": {
+     "description": "The test data for this step",
+     "type": "string"
+    },
+    "result": {
+     "description": "The expected result for this step",
+     "type": "string"
+    },
+    "step": {
+     "description": "The test step description",
+     "type": "string"
+    },
+    "test_key": {
+     "description": "The test key to create a test step for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key",
+    "step",
+    "data",
+    "result"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_execution_from_test_plan": {
+   "properties": {
+    "execution_key": {
+     "description": "The test execution key to remove (e.g., 'EXEC-001')",
+     "type": "string"
+    },
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key",
+    "execution_key"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_from_precondition": {
+   "properties": {
+    "precondition_key": {
+     "description": "The precondition key (e.g., 'PREC-001')",
+     "type": "string"
+    },
+    "test_key": {
+     "description": "The test key to remove (e.g., 'TEST-003')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "precondition_key",
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_from_test_execution": {
+   "properties": {
+    "execution_key": {
+     "description": "The test execution key (e.g., 'EXEC-001')",
+     "type": "string"
+    },
+    "test_key": {
+     "description": "The test key to remove (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "execution_key",
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_from_test_plan": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to remove (e.g., 'TEST-001')",
+     "type": "string"
+    },
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key",
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_from_test_set": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to remove (e.g., 'TEST-003')",
+     "type": "string"
+    },
+    "test_set_key": {
+     "description": "The test set key (e.g., 'SET-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_set_key",
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_delete_test_step": {
+   "properties": {
+    "step_id": {
+     "description": "The test step ID to delete",
+     "type": "integer"
+    },
+    "test_key": {
+     "description": "The test key (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key",
+    "step_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_executions": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve test executions for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_executions_with_test_plan": {
+   "properties": {
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_plans": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve test plans for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_preconditions": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve preconditions for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_assignee": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_comment": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_defects": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_iteration": {
+   "properties": {
+    "iteration_id": {
+     "description": "The iteration ID",
+     "type": "integer"
+    },
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id",
+    "iteration_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_status": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_run_steps": {
+   "properties": {
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_runs": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve test runs for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_runs_with_environment": {
+   "properties": {
+    "environments": {
+     "description": "Comma-separated list of environments to filter by (e.g., 'Android,iOS')",
+     "type": "string"
+    },
+    "test_key": {
+     "description": "The test key to retrieve test runs for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key",
+    "environments"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_sets": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve test sets for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_statuses": {
+   "properties": {},
+   "type": "object"
+  },
+  "xray_get_test_step": {
+   "properties": {
+    "step_key": {
+     "description": "The test step key (e.g., 'STEP-001')",
+     "type": "string"
+    },
+    "test_key": {
+     "description": "The test key (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key",
+    "step_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_test_step_statuses": {
+   "properties": {},
+   "type": "object"
+  },
+  "xray_get_test_steps": {
+   "properties": {
+    "test_key": {
+     "description": "The test key to retrieve test steps for (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_tests": {
+   "properties": {
+    "test_keys": {
+     "description": "Comma-separated list of test keys to retrieve (e.g., 'TEST-001,TEST-002')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_keys"
+   ],
+   "type": "object"
+  },
+  "xray_get_tests_with_precondition": {
+   "properties": {
+    "precondition_key": {
+     "description": "The precondition key (e.g., 'PREC-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "precondition_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_tests_with_test_execution": {
+   "properties": {
+    "detailed": {
+     "default": true,
+     "description": "Whether to include detailed information (default: True)",
+     "type": "boolean"
+    },
+    "execution_key": {
+     "description": "The test execution key (e.g., 'EXEC-001')",
+     "type": "string"
+    },
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results per page (default: 10)",
+     "type": "integer"
+    },
+    "page": {
+     "default": 1,
+     "description": "Page number for pagination (default: 1)",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "execution_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_tests_with_test_plan": {
+   "properties": {
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key"
+   ],
+   "type": "object"
+  },
+  "xray_get_tests_with_test_set": {
+   "properties": {
+    "limit": {
+     "default": 10,
+     "description": "Maximum number of results per page (default: 10)",
+     "type": "integer"
+    },
+    "page": {
+     "default": 1,
+     "description": "Page number for pagination (default: 1)",
+     "type": "integer"
+    },
+    "test_set_key": {
+     "description": "The test set key (e.g., 'SET-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_set_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_precondition": {
+   "properties": {
+    "add_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to add (e.g., 'TEST-001,TEST-002')"
+    },
+    "precondition_key": {
+     "description": "The precondition key (e.g., 'PREC-001')",
+     "type": "string"
+    },
+    "remove_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to remove (e.g., 'TEST-003')"
+    }
+   },
+   "required": [
+    "precondition_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_execution": {
+   "properties": {
+    "add_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to add (e.g., 'TEST-001,TEST-002')"
+    },
+    "execution_key": {
+     "description": "The test execution key (e.g., 'EXEC-001')",
+     "type": "string"
+    },
+    "remove_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to remove (e.g., 'TEST-003')"
+    }
+   },
+   "required": [
+    "execution_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_plan": {
+   "properties": {
+    "add_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to add (e.g., 'TEST-001,TEST-002')"
+    },
+    "remove_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to remove (e.g., 'TEST-003')"
+    },
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_plan_test_executions": {
+   "properties": {
+    "add_executions": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test execution keys to add (e.g., 'EXEC-001,EXEC-002')"
+    },
+    "remove_executions": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test execution keys to remove (e.g., 'EXEC-003')"
+    },
+    "test_plan_key": {
+     "description": "The test plan key (e.g., 'PLAN-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_plan_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_run_assignee": {
+   "properties": {
+    "assignee": {
+     "description": "The username of the new assignee (e.g., 'bob')",
+     "type": "string"
+    },
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id",
+    "assignee"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_run_comment": {
+   "properties": {
+    "comment": {
+     "description": "The new comment for the test run",
+     "type": "string"
+    },
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id",
+    "comment"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_run_defects": {
+   "properties": {
+    "add_defects": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of defect keys to add (e.g., 'BUG-001,BUG-002')"
+    },
+    "remove_defects": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of defect keys to remove (e.g., 'BUG-003')"
+    },
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_run_status": {
+   "properties": {
+    "status": {
+     "description": "The new status (e.g., 'PASS', 'FAIL', 'TODO', 'EXECUTING')",
+     "type": "string"
+    },
+    "test_run_id": {
+     "description": "The test run ID",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "test_run_id",
+    "status"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_set": {
+   "properties": {
+    "add_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to add (e.g., 'TEST-001,TEST-002')"
+    },
+    "remove_tests": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Comma-separated list of test keys to remove (e.g., 'TEST-003')"
+    },
+    "test_set_key": {
+     "description": "The test set key (e.g., 'SET-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_set_key"
+   ],
+   "type": "object"
+  },
+  "xray_update_test_step": {
+   "properties": {
+    "data": {
+     "description": "The updated test data",
+     "type": "string"
+    },
+    "result": {
+     "description": "The updated expected result",
+     "type": "string"
+    },
+    "step": {
+     "description": "The updated test step description",
+     "type": "string"
+    },
+    "step_id": {
+     "description": "The test step ID to update",
+     "type": "integer"
+    },
+    "test_key": {
+     "description": "The test key (e.g., 'TEST-001')",
+     "type": "string"
+    }
+   },
+   "required": [
+    "test_key",
+    "step_id",
+    "step",
+    "data",
+    "result"
+   ],
+   "type": "object"
+  }
+ }
+}

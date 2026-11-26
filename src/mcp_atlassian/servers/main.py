@@ -27,6 +27,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from mcp_atlassian import compat
 from mcp_atlassian.confluence.config import ConfluenceConfig
 from mcp_atlassian.jira.config import JiraConfig
 from mcp_atlassian.servers.async_utils import (
@@ -339,6 +340,7 @@ class AtlassianMCP(ErrorPreservingFastMCP[MainAppContext]):
             jira_is_cloud = bool(jira_config.is_cloud)
 
         return {
+            "has_service_headers": bool(service_headers),
             "read_only": read_only,
             "enabled_tools_filter": enabled_tools_filter,
             "enabled_toolsets_filter": enabled_toolsets_filter,
@@ -374,6 +376,12 @@ class AtlassianMCP(ErrorPreservingFastMCP[MainAppContext]):
     ) -> bool:
         """Return whether a tool is supported by the configured deployment."""
         tool_tags = tool_obj.tags
+        # Tools of the previous deployment's contract stay listed and callable
+        # on every deployment, as they were (QNAP compat).
+        if compat.compat_schemas_enabled() and compat.is_baseline_tool(
+            getattr(tool_obj, "name", None) or ""
+        ):
+            return True
         if "cloud_only" in tool_tags and "jira" in tool_tags:
             return ctx["jira_is_cloud"] is not False
         return True
@@ -394,6 +402,10 @@ class AtlassianMCP(ErrorPreservingFastMCP[MainAppContext]):
 
         is_jira_tool = "jira" in tool_tags
         is_confluence_tool = "confluence" in tool_tags
+        # QNAP compat (fork behaviour): a request that names no service at all
+        # gets the full catalogue; auth is still enforced at call time.
+        if compat.compat_schemas_enabled() and not ctx.get("has_service_headers"):
+            return True
         if app_lifespan_state:
             jira_available = (
                 app_lifespan_state.full_jira_config is not None
@@ -439,6 +451,9 @@ class AtlassianMCP(ErrorPreservingFastMCP[MainAppContext]):
                 continue
             mcp_tool = tool_obj.to_mcp_tool(name=registered_name)
             _sanitize_schema_for_compatibility(mcp_tool)
+            mcp_tool.inputSchema = compat.apply_baseline_schema(
+                registered_name, mcp_tool.inputSchema
+            )
             filtered_tools.append(mcp_tool)
 
         logger.debug(
@@ -454,15 +469,21 @@ class AtlassianMCP(ErrorPreservingFastMCP[MainAppContext]):
         # byte-identical messages here (no exists-but-disabled leak), decoupled from
         # upstream's error format (FastMCP uses a repr-quoted name).
         ctx = self._tool_filter_context()
+        tool_obj = await self.get_tool(key)
         if ctx is not None:
-            tool_obj = await self.get_tool(key)
             if (
                 tool_obj is None
                 or not self._is_tool_authorized(key, tool_obj, ctx)
                 or not self._is_tool_supported_on_deployment(tool_obj, ctx)
             ):
                 raise NotFoundError(f"Unknown tool: {key}")
-        return await super()._call_tool_mcp(key, arguments)
+        fork_args: dict[str, Any] = {}
+        if tool_obj is not None and compat.is_baseline_tool(key):
+            arguments, fork_args = compat.translate_arguments(
+                key, arguments, getattr(tool_obj, "parameters", None)
+            )
+        result = await super()._call_tool_mcp(key, arguments)
+        return compat.post_process(key, result, fork_args)
 
     def http_app(
         self,
@@ -642,6 +663,60 @@ def _header_principal(state: dict[str, Any]) -> AuthenticatedUser | None:
     )
 
 
+UNAUTH_DISCOVERY_ENV = "MCP_ALLOW_UNAUTHENTICATED_DISCOVERY"
+_DISCOVERY_METHODS = frozenset(
+    {"initialize", "notifications/initialized", "ping", "tools/list"}
+)
+_DISCOVERY_MAX_BODY = 64 * 1024
+
+
+async def _read_discovery_only_body(scope: Scope, receive: Receive) -> Receive | None:
+    """Return a replaying ``receive`` if this unauthenticated request may pass.
+
+    Only when ``MCP_ALLOW_UNAUTHENTICATED_DISCOVERY`` is true, for a POST whose
+    JSON-RPC body (single message or batch) only uses
+    :data:`_DISCOVERY_METHODS`. Otherwise ``None`` (caller rejects with 401).
+    Bodies over 64 KiB are never accepted here.
+    """
+    if not is_env_truthy(UNAUTH_DISCOVERY_ENV):
+        return None
+    if scope.get("method") != "POST":
+        return None
+    chunks: list[bytes] = []
+    size = 0
+    while True:
+        message = await receive()
+        if message["type"] != "http.request":
+            return None
+        body = message.get("body", b"")
+        size += len(body)
+        if size > _DISCOVERY_MAX_BODY:
+            return None
+        chunks.append(body)
+        if not message.get("more_body", False):
+            break
+    raw = b"".join(chunks)
+    try:
+        payload = json.loads(raw)
+    except ValueError:
+        return None
+    messages = payload if isinstance(payload, list) else [payload]
+    if not messages or not all(
+        isinstance(m, dict) and m.get("method") in _DISCOVERY_METHODS for m in messages
+    ):
+        return None
+    sent = False
+
+    async def replay() -> Message:
+        nonlocal sent
+        if not sent:
+            sent = True
+            return {"type": "http.request", "body": raw, "more_body": False}
+        return await receive()
+
+    return replay
+
+
 # Atlassian cloud IDs are UUIDs. Allow letters, digits and hyphens only, so a
 # header value cannot add path segments, a query or a fragment to the API URL.
 _CLOUD_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,127}")
@@ -763,6 +838,18 @@ class UserTokenMiddleware:
             and self.mcp_server_ref.auth is None
             and not is_env_truthy("ALLOW_GLOBAL_CRED_FALLBACK")
         ):
+            # QNAP compat: the previous deployment answered initialize and
+            # tools/list without credentials (catalogue discovery). Allow only
+            # those methods; the anonymous session cannot be reused by a
+            # credentialed caller (session owner binding) and every tool call
+            # still requires credentials.
+            replay = await _read_discovery_only_body(scope_copy, receive)
+            if replay is not None:
+                try:
+                    await self.app(scope_copy, replay, safe_send)
+                finally:
+                    self._close_request_fetchers(scope_copy["state"])
+                return
             logger.warning(
                 "UserTokenMiddleware: rejecting unauthenticated MCP request "
                 "(no user identity and ALLOW_GLOBAL_CRED_FALLBACK is off)"

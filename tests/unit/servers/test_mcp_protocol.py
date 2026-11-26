@@ -34,6 +34,14 @@ from tests.utils.factories import (
 )
 from tests.utils.mocks import MockEnvironment
 
+
+@pytest.fixture(autouse=True)
+def _upstream_listing_semantics(monkeypatch):
+    """These tests pin upstream behaviour; the QNAP compat layer is tested in
+    tests/unit/compat/test_qnap_compat.py."""
+    monkeypatch.setenv("MCP_ATLASSIAN_COMPAT_SCHEMAS", "false")
+
+
 logger = logging.getLogger(__name__)
 
 JIRA_CLOUD_ONLY_TOOL_NAMES = {

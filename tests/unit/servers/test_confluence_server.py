@@ -22,6 +22,14 @@ from src.mcp_atlassian.servers.context import MainAppContext
 from src.mcp_atlassian.servers.main import AtlassianMCP
 from src.mcp_atlassian.utils.oauth import OAuthConfig
 
+
+@pytest.fixture(autouse=True)
+def _upstream_listing_semantics(monkeypatch):
+    """These tests pin upstream behaviour; the QNAP compat layer is tested in
+    tests/unit/compat/test_qnap_compat.py."""
+    monkeypatch.setenv("MCP_ATLASSIAN_COMPAT_SCHEMAS", "false")
+
+
 logger = logging.getLogger(__name__)
 
 
