@@ -45,6 +45,7 @@ from mcp_atlassian.utils.ssrf_adapter import (
 from mcp_atlassian.utils.urls import validate_url_for_ssrf
 
 if TYPE_CHECKING:
+    from mcp_atlassian.xray import XrayFetcher
     from mcp_atlassian.confluence.config import (
         ConfluenceConfig as UserConfluenceConfigType,
     )
@@ -1267,3 +1268,20 @@ async def get_confluence_fetcher(ctx: Context) -> ConfluenceFetcher:
         ValueError: If configuration or credentials are invalid.
     """
     return await _get_fetcher(ctx, _confluence_spec())
+
+
+async def get_xray_fetcher(ctx: Context) -> "XrayFetcher":
+    """Return an Xray client for the current request (Jira Server/DC only).
+
+    Xray uses the Jira credentials. The client is built on top of the validated
+    per-request :class:`JiraFetcher` (see :func:`get_jira_fetcher`), so every
+    Jira auth path, the global-credential guard and the SSRF protections apply
+    unchanged; there is no separate Xray credential or URL.
+
+    Raises:
+        ValueError: If no Jira client is available or Jira is Cloud.
+    """
+    from mcp_atlassian.xray import XrayFetcher
+
+    jira_fetcher = await get_jira_fetcher(ctx)
+    return XrayFetcher(jira_fetcher)

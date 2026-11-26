@@ -157,6 +157,17 @@ CONFLUENCE_TOOLSETS: dict[str, ToolsetDefinition] = {
 ALL_TOOLSETS: dict[str, ToolsetDefinition] = {
     **JIRA_TOOLSETS,
     **CONFLUENCE_TOOLSETS,
+    # Ported from the SharkyND/mcp-atlassian fork (QNAP drop-in build).
+    "xray": ToolsetDefinition(
+        name="xray",
+        description="Xray for Jira Server/DC test management (uses Jira credentials)",
+        default=False,
+    ),
+    "bitbucket": ToolsetDefinition(
+        name="bitbucket",
+        description="Bitbucket Server/DC repositories, branches and pull requests",
+        default=False,
+    ),
     "legacy": ToolsetDefinition(
         name="legacy",
         description="Deprecated tools retained for migration compatibility",

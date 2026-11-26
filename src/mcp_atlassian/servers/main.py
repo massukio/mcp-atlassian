@@ -63,6 +63,7 @@ from .confluence import confluence_mcp
 from .context import MainAppContext
 from .error_handling import ErrorPreservingFastMCP
 from .jira import jira_mcp
+from .xray import xray_mcp
 from .oauth_proxy import HardenedOAuthProxy, parse_env_list
 
 logger = logging.getLogger("mcp-atlassian.server.main")
@@ -1223,6 +1224,7 @@ main_mcp = AtlassianMCP(
 )
 main_mcp.mount(jira_mcp, namespace="jira")
 main_mcp.mount(confluence_mcp, namespace="confluence")
+main_mcp.mount(xray_mcp, namespace="xray")
 
 
 @main_mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)
