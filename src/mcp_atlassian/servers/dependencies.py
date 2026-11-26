@@ -45,6 +45,8 @@ from mcp_atlassian.utils.ssrf_adapter import (
 from mcp_atlassian.utils.urls import validate_url_for_ssrf
 
 if TYPE_CHECKING:
+    from mcp_atlassian.bitbucket import BitbucketFetcher
+    from mcp_atlassian.bitbucket.config import BitbucketConfig
     from mcp_atlassian.xray import XrayFetcher
     from mcp_atlassian.confluence.config import (
         ConfluenceConfig as UserConfluenceConfigType,
@@ -1281,7 +1283,119 @@ async def get_xray_fetcher(ctx: Context) -> "XrayFetcher":
     Raises:
         ValueError: If no Jira client is available or Jira is Cloud.
     """
+    from mcp_atlassian.bitbucket import BitbucketFetcher
+    from mcp_atlassian.bitbucket.config import BitbucketConfig
     from mcp_atlassian.xray import XrayFetcher
 
     jira_fetcher = await get_jira_fetcher(ctx)
     return XrayFetcher(jira_fetcher)
+
+
+BITBUCKET_URL_HEADER = "X-Atlassian-Bitbucket-Url"
+BITBUCKET_TOKEN_HEADER = "X-Atlassian-Bitbucket-Personal-Token"  # noqa: S105
+
+
+def _bitbucket_header_config(url: str, token: str) -> "BitbucketConfig":
+    """Build a per-request Bitbucket config from the request headers.
+
+    ``BITBUCKET_SSL_VERIFY=false`` and the Bitbucket proxy settings only apply
+    when the request URL is the operator's ``BITBUCKET_URL`` origin or a host
+    under ``MCP_ALLOWED_URL_DOMAINS`` (same rule upstream uses for Jira and
+    Confluence header URLs); any other host keeps certificate verification on
+    and gets no custom headers.
+    """
+    from mcp_atlassian.bitbucket.config import BitbucketConfig
+
+    ssl_verify = is_env_ssl_verify("BITBUCKET_SSL_VERIFY")
+    service_origin = url_origin(os.environ.get("BITBUCKET_URL", ""))
+    own_origins = [service_origin] if service_origin is not None else []
+    if not ssl_verify and not is_trusted_for_origins(url, own_origins):
+        logger.warning(
+            "Bitbucket SSL verification stays on for %s: BITBUCKET_SSL_VERIFY=false "
+            "applies only to BITBUCKET_URL or MCP_ALLOWED_URL_DOMAINS.",
+            urlparse(url).hostname or "<no host>",
+        )
+        ssl_verify = True
+    proxy = get_proxy_settings_from_env("BITBUCKET")
+    return BitbucketConfig(
+        url=url,
+        auth_type="pat",
+        personal_token=token,
+        ssl_verify=ssl_verify,
+        http_proxy=proxy.get("http_proxy"),  # type: ignore[arg-type]
+        https_proxy=proxy.get("https_proxy"),  # type: ignore[arg-type]
+        no_proxy=proxy.get("no_proxy"),  # type: ignore[arg-type]
+        socks_proxy=proxy.get("socks_proxy"),  # type: ignore[arg-type]
+        custom_headers=None,
+    )
+
+
+def _new_validated_bitbucket_fetcher(config: "BitbucketConfig") -> "BitbucketFetcher":
+    from mcp_atlassian.bitbucket import BitbucketFetcher
+
+    fetcher = BitbucketFetcher(config=config)
+    fetcher.get_current_user_info()
+    return fetcher
+
+
+async def get_bitbucket_fetcher(ctx: Context) -> "BitbucketFetcher":
+    """Return a Bitbucket Server/DC client for the current request.
+
+    Ported from the SharkyND fork with upstream's security model:
+
+    * Per-request credentials come from ``X-Atlassian-Bitbucket-Url`` and
+      ``X-Atlassian-Bitbucket-Personal-Token``. The URL passed the same SSRF
+      check as the Jira/Confluence URL headers in ``UserTokenMiddleware``; the
+      session additionally pins DNS and binds credentials to the origin.
+    * The operator's global ``BITBUCKET_*`` credentials are never used for an
+      HTTP request unless ``ALLOW_GLOBAL_CRED_FALLBACK`` is set (stdio is the
+      operator and is unaffected).
+
+    Raises:
+        ValueError: If no usable Bitbucket credentials are available.
+    """
+    from mcp_atlassian.bitbucket.config import BitbucketConfig
+
+    in_http_context = False
+    try:
+        request = get_http_request()
+        in_http_context = True
+        cached = getattr(request.state, "bitbucket_fetcher", None)
+        if cached:
+            return cached
+        service_headers = getattr(request.state, "atlassian_service_headers", {}) or {}
+        url = service_headers.get(BITBUCKET_URL_HEADER)
+        token = service_headers.get(BITBUCKET_TOKEN_HEADER)
+        if url and token:
+            config = _bitbucket_header_config(url, token)
+            try:
+                fetcher = await run_fetcher_call(_new_validated_bitbucket_fetcher, config)
+            except Exception as e:
+                logger.error(
+                    "get_bitbucket_fetcher: header-based Bitbucket token rejected: %s",
+                    type(e).__name__,
+                )
+                raise ValueError(
+                    f"Invalid header-based Bitbucket token or configuration: {e}"
+                ) from e
+            request.state.bitbucket_fetcher = fetcher
+            return fetcher
+    except RuntimeError:
+        logger.debug("get_bitbucket_fetcher: not in an HTTP request context.")
+
+    if not os.environ.get("BITBUCKET_URL"):
+        raise ValueError(
+            "Bitbucket is not configured: send the X-Atlassian-Bitbucket-Url and "
+            "X-Atlassian-Bitbucket-Personal-Token headers."
+        )
+    if in_http_context and not is_env_truthy("ALLOW_GLOBAL_CRED_FALLBACK"):
+        raise ValueError(
+            "Bitbucket client (fetcher) not available: refusing to serve an "
+            "unauthenticated request with the operator's global credentials. "
+            "Send the X-Atlassian-Bitbucket-Url and "
+            "X-Atlassian-Bitbucket-Personal-Token headers."
+        )
+    from mcp_atlassian.bitbucket import BitbucketFetcher
+
+    config = BitbucketConfig.from_env()
+    return await run_fetcher_call(BitbucketFetcher, config=config)

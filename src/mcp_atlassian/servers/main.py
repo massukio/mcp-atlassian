@@ -63,6 +63,7 @@ from .confluence import confluence_mcp
 from .context import MainAppContext
 from .error_handling import ErrorPreservingFastMCP
 from .jira import jira_mcp
+from .bitbucket import bitbucket_mcp
 from .xray import xray_mcp
 from .oauth_proxy import HardenedOAuthProxy, parse_env_list
 
@@ -626,6 +627,7 @@ def _header_principal(state: dict[str, Any]) -> AuthenticatedUser | None:
             state.get("user_atlassian_api_token"),
             service.get("X-Atlassian-Jira-Personal-Token"),
             service.get("X-Atlassian-Confluence-Personal-Token"),
+            service.get("X-Atlassian-Bitbucket-Personal-Token"),
         ]
     )
     subject = hmac.new(_PRINCIPAL_KEY, material.encode(), hashlib.sha256).hexdigest()
@@ -794,7 +796,7 @@ class UserTokenMiddleware:
         """Close request-scoped Jira/Confluence fetchers after the response."""
         # close() only releases the connection pool; dropping the fetcher from
         # state releases the Session that still holds its auth and headers.
-        for state_key in ("jira_fetcher", "confluence_fetcher"):
+        for state_key in ("jira_fetcher", "confluence_fetcher", "bitbucket_fetcher"):
             fetcher = state.pop(state_key, None)
             close = getattr(fetcher, "close", None)
             if callable(close):
@@ -884,6 +886,18 @@ class UserTokenMiddleware:
                 b"x-atlassian-confluence-personal-token"
             )
             confluence_url_header = headers.get(b"x-atlassian-confluence-url")
+            bitbucket_token_header = headers.get(
+                b"x-atlassian-bitbucket-personal-token"
+            )
+            bitbucket_url_header = headers.get(b"x-atlassian-bitbucket-url")
+            bitbucket_token_str = (
+                bitbucket_token_header.decode("latin-1")
+                if bitbucket_token_header
+                else None
+            )
+            bitbucket_url_str = (
+                bitbucket_url_header.decode("latin-1") if bitbucket_url_header else None
+            )
 
             # Convert service header bytes to strings
             jira_token_str = (
@@ -905,8 +919,13 @@ class UserTokenMiddleware:
 
             # A URL header is used only together with a credential. Without
             # one the request is rejected below, so skip its DNS check.
-            if not (auth_header_str or jira_token_str or confluence_token_str):
-                jira_url_str = confluence_url_str = None
+            if not (
+                auth_header_str
+                or jira_token_str
+                or confluence_token_str
+                or bitbucket_token_str
+            ):
+                jira_url_str = confluence_url_str = bitbucket_url_str = None
 
             # Reject a malformed Authorization header before any lookup.
             if auth_header_str:
@@ -931,6 +950,14 @@ class UserTokenMiddleware:
                     )
                     return
 
+            if bitbucket_url_str:
+                ssrf_error = await run_url_check(bitbucket_url_str)
+                if ssrf_error:
+                    scope["state"]["auth_validation_error"] = (
+                        f"Forbidden: Invalid Bitbucket URL - {ssrf_error}"
+                    )
+                    return
+
             # Build service headers dict
             service_headers = {}
             if jira_token_str:
@@ -943,6 +970,13 @@ class UserTokenMiddleware:
                 )
             if confluence_url_str:
                 service_headers["X-Atlassian-Confluence-Url"] = confluence_url_str
+
+            if bitbucket_token_str:
+                service_headers["X-Atlassian-Bitbucket-Personal-Token"] = (
+                    bitbucket_token_str
+                )
+            if bitbucket_url_str:
+                service_headers["X-Atlassian-Bitbucket-Url"] = bitbucket_url_str
 
             scope["state"]["atlassian_service_headers"] = service_headers
             if service_headers:
@@ -984,6 +1018,7 @@ class UserTokenMiddleware:
                 if service_headers and (
                     (jira_token_str and jira_url_str)
                     or (confluence_token_str and confluence_url_str)
+                    or (bitbucket_token_str and bitbucket_url_str)
                 ):
                     scope["state"]["user_atlassian_auth_type"] = "pat"
                     scope["state"]["user_atlassian_email"] = None
@@ -1225,6 +1260,7 @@ main_mcp = AtlassianMCP(
 main_mcp.mount(jira_mcp, namespace="jira")
 main_mcp.mount(confluence_mcp, namespace="confluence")
 main_mcp.mount(xray_mcp, namespace="xray")
+main_mcp.mount(bitbucket_mcp, namespace="bitbucket")
 
 
 @main_mcp.custom_route("/healthz", methods=["GET"], include_in_schema=False)
